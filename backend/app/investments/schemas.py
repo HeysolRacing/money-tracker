@@ -178,7 +178,7 @@ class GridSummary(BaseModel):
 
 class InvestmentGrid(BaseModel):
     year: int
-    years: list[int]  # years that have balances, plus the requested one
+    years: list[int]  # years that have balances, plus the requested, current and next one
     items: list[InvestmentRow]
     totals: GridTotals
     summary: GridSummary

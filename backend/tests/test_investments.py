@@ -174,6 +174,7 @@ async def test_term_status_and_summary(auth_client: AsyncClient) -> None:
 
     grid = (await auth_client.get("/api/investments")).json()
     assert grid["year"] == today.year
+    assert grid["years"][:2] == [today.year + 1, today.year]  # next year can be planned
     assert grid["items"][0]["term_count"] == 2
     assert grid["items"][0]["active_terms"] == 2
     summary = grid["summary"]

@@ -246,9 +246,10 @@ async def get_grid(db: AsyncSession, user_id: int, f: GridFilters) -> Investment
             select(InvestmentBalance.year).where(InvestmentBalance.user_id == user_id).distinct()
         )
     )
+    # Next year is always listed so its balances can be planned before January 1.
     return InvestmentGrid(
         year=year,
-        years=sorted(years | {year, today.year}, reverse=True),
+        years=sorted(years | {year, today.year, today.year + 1}, reverse=True),
         items=rows,
         totals=GridTotals(main=main, occasional=occasional, overall=overall),
         summary=_summary(overall, terms, year, today),
