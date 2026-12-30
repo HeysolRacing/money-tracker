@@ -147,7 +147,12 @@ export function InvoicesPage() {
         </SimpleGrid>
       </Card>
 
-      <InvoicesTable items={data?.items ?? []} summary={data?.summary} onEdit={openForm} />
+      <InvoicesTable
+        items={data?.items ?? []}
+        summary={data?.summary}
+        showYear={year === null}
+        onEdit={openForm}
+      />
 
       <InvoiceFormModal opened={formOpen} onClose={() => setFormOpen(false)} invoice={editing} />
     </Stack>
@@ -157,10 +162,13 @@ export function InvoicesPage() {
 function InvoicesTable({
   items,
   summary,
+  showYear,
   onEdit,
 }: {
   items: Invoice[];
   summary?: Schemas['InvoiceSummary'];
+  /** With "Todos" the list mixes years, so dates need theirs. */
+  showYear: boolean;
   onEdit: (invoice: Invoice) => void;
 }) {
   const save = useSaveInvoice();
@@ -220,7 +228,7 @@ function InvoicesTable({
         <Table.Tbody>
           {sorted.map((invoice) => (
             <Table.Tr key={invoice.id}>
-              <Table.Td>{formatDayMonth(invoice.application_date)}</Table.Td>
+              <Table.Td>{formatDayMonth(invoice.application_date, showYear)}</Table.Td>
               <Table.Td>{invoice.concept}</Table.Td>
               <Table.Td ta="right">{formatMoney(invoice.subtotal)}</Table.Td>
               <Table.Td ta="right">{formatMoney(invoice.iva)}</Table.Td>

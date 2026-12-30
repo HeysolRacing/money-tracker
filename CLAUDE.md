@@ -55,7 +55,7 @@ Everything runs in Docker. On Windows Git Bash, prefix `docker compose exec/run`
   - Password-protected PDFs use a setting per format (`PDF_PASSWORD_SETTINGS` in `service.py`, e.g. `AZTECA_PDF_PASSWORD` in `.env`, passed through `compose.yaml`). Never store it in the DB. After changing it, run `docker compose up -d api`; a restart doesn't reload `.env`.
 - **Invoices** (`invoices/`): a simple user-defined record that replaces the richer model in the original plan.
   - **Total is never stored**: it is a Pydantic `computed_field` (subtotal + iva).
-  - The UI shows dates as `DD-MMM` in English ("22-Aug"), and I.V.A defaults to 16% of the subtotal until edited by hand.
+  - The UI shows dates as `DD-MMM` in English ("22-Aug"), or `DD-MMM-YY` when the year filter is "Todos". I.V.A defaults to 16% of the subtotal until edited by hand.
 - **Auth:** a single user created via `python -m app.cli create-user` (there is no signup endpoint). The session is a random token in the httpOnly cookie `mt_session`; only its SHA-256 is stored in `sessions`.
 - **Tests:**
   - Run against the real Postgres database `moneytracker_test`, created by `docker/db-init/` only on first DB volume init.
