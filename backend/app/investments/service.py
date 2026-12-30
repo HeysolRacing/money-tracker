@@ -189,14 +189,21 @@ async def _user_terms(db: AsyncSession, user_id: int) -> list[TermOut]:
     )
 
 
-def _summary(overall: MonthValues, terms: list[TermOut], year: int, today: dt.date) -> GridSummary:
+def _summary(
+    overall: MonthValues,
+    terms: list[TermOut],
+    year: int,
+    today: dt.date,
+    prior: Decimal | None = None,
+) -> GridSummary:
+    """`prior` is the last total of the previous year, so January compares against December."""
     visible = [
         (i + 1, v)
         for i, v in enumerate(overall[: _last_visible_month(year, today)])
         if v is not None
     ]
     as_of, current = visible[-1] if visible else (None, None)
-    previous = visible[-2][1] if len(visible) >= 2 else None
+    previous = visible[-2][1] if len(visible) >= 2 else (prior if visible else None)
     first = visible[0][1] if len(visible) >= 2 else None
     running = _running(terms)
     return GridSummary(
@@ -241,6 +248,9 @@ async def get_grid(db: AsyncSession, user_id: int, f: GridFilters) -> Investment
     occasional = _sum_months(r.months for r in rows if r.group == InvestmentGroup.OCCASIONAL)
     overall = _sum_months([main, occasional])
 
+    prior_year = _sum_months((await _months_by_investment(db, user_id, year - 1)).values())
+    prior = next((v for v in reversed(prior_year) if v is not None), None)
+
     years = set(
         await db.scalars(
             select(InvestmentBalance.year).where(InvestmentBalance.user_id == user_id).distinct()
@@ -251,7 +261,7 @@ async def get_grid(db: AsyncSession, user_id: int, f: GridFilters) -> Investment
         years=sorted(years | {year, today.year}, reverse=True),
         items=rows,
         totals=GridTotals(main=main, occasional=occasional, overall=overall),
-        summary=_summary(overall, terms, year, today),
+        summary=_summary(overall, terms, year, today, prior),
     )
 
 
