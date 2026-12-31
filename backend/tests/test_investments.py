@@ -108,6 +108,28 @@ async def test_grid_totals_like_the_spreadsheet(auth_client: AsyncClient) -> Non
     assert summary["year_change"] == "-9514.35"
 
 
+async def test_january_change_is_vs_last_december(auth_client: AsyncClient) -> None:
+    nu = await _investment(auth_client, "NU")
+    infonavit = await _investment(auth_client, "INFONAVIT", "occasional")
+    await _balance(auth_client, nu["id"], 2024, 11, "900")
+    await _balance(auth_client, nu["id"], 2024, 12, "1000")
+    await _balance(auth_client, infonavit["id"], 2024, 12, "500")
+    await _balance(auth_client, nu["id"], 2025, 1, "1200")
+    await _balance(auth_client, infonavit["id"], 2025, 1, "500")
+
+    summary = (await auth_client.get("/api/investments", params={"year": 2025})).json()["summary"]
+    assert summary["as_of_month"] == 1
+    assert summary["previous_total"] == "1500.00"
+    assert summary["monthly_change"] == "200.00"
+    assert summary["year_change"] is None  # needs two months of this year
+
+    await _balance(auth_client, nu["id"], 2025, 2, "1300")
+    await _balance(auth_client, infonavit["id"], 2025, 2, "500")
+    summary = (await auth_client.get("/api/investments", params={"year": 2025})).json()["summary"]
+    assert summary["previous_total"] == "1700.00"  # back to this year's January
+    assert summary["monthly_change"] == "100.00"
+
+
 async def test_future_months_are_not_the_current_total(auth_client: AsyncClient) -> None:
     finsus = await _investment(auth_client, "FINSUS")
     await _balance(auth_client, finsus["id"], 2099, 1, "205473.92")

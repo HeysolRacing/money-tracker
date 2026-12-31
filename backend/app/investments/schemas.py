@@ -166,7 +166,7 @@ class GridSummary(BaseModel):
 
     as_of_month: int | None
     current_total: Money | None
-    monthly_change: Money | None  # vs. the previous month with data
+    monthly_change: Money | None  # vs. the previous month with data (may be last year's)
     previous_total: Money | None
     year_change: Money | None  # vs. the first month with data this year
     first_total: Money | None
