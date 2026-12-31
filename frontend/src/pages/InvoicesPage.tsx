@@ -64,8 +64,11 @@ const YES_NO = [
   { value: 'false', label: 'No' },
 ];
 
+const FIRST_YEAR = 2025; // first year with invoices
 const currentYear = dayjs().year();
-const YEARS = Array.from({ length: 6 }, (_, i) => String(currentYear - i));
+const YEARS = Array.from({ length: currentYear - FIRST_YEAR + 1 }, (_, i) =>
+  String(currentYear - i),
+);
 
 const toBool = (v: string | null) => (v === null ? null : v === 'true');
 
