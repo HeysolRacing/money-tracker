@@ -19,7 +19,12 @@ export function today(): string {
   return dayjs().format('YYYY-MM-DD');
 }
 
-/** Short day-month format used in the invoices table, e.g. "22-Aug". */
-export function formatDayMonth(value: string | Dayjs): string {
-  return dayjs(value).locale('en').format('DD-MMM');
+/**
+ * Short day-month format used in the invoices table, e.g. "22-Aug".
+ * With `withYear` it adds a two-digit year ("22-Aug-26") for lists that mix years.
+ */
+export function formatDayMonth(value: string | Dayjs, withYear = false): string {
+  return dayjs(value)
+    .locale('en')
+    .format(withYear ? 'DD-MMM-YY' : 'DD-MMM');
 }
